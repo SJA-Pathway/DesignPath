@@ -1,0 +1,127 @@
+{
+  "home": [
+    "house",
+    "start",
+    "dashboard"
+  ],
+  "search": [
+    "find",
+    "magnifier",
+    "lookup"
+  ],
+  "user": [
+    "person",
+    "profile",
+    "account"
+  ],
+  "settings": [
+    "gear",
+    "preferences",
+    "cog"
+  ],
+  "bell": [
+    "notification",
+    "alert",
+    "reminder"
+  ],
+  "heart": [
+    "like",
+    "favourite",
+    "love"
+  ],
+  "star": [
+    "rating",
+    "bookmark",
+    "featured"
+  ],
+  "check": [
+    "done",
+    "tick",
+    "success"
+  ],
+  "close": [
+    "x",
+    "dismiss",
+    "cancel"
+  ],
+  "plus": [
+    "add",
+    "new",
+    "create"
+  ],
+  "minus": [
+    "remove",
+    "subtract",
+    "collapse"
+  ],
+  "arrow-right": [
+    "next",
+    "forward",
+    "go"
+  ],
+  "arrow-left": [
+    "back",
+    "previous",
+    "return"
+  ],
+  "chevron-down": [
+    "expand",
+    "dropdown",
+    "more"
+  ],
+  "menu": [
+    "hamburger",
+    "navigation",
+    "list"
+  ],
+  "mail": [
+    "email",
+    "message",
+    "envelope"
+  ],
+  "calendar": [
+    "date",
+    "schedule",
+    "event"
+  ],
+  "lock": [
+    "secure",
+    "private",
+    "password"
+  ],
+  "eye": [
+    "view",
+    "show",
+    "visible"
+  ],
+  "trash": [
+    "delete",
+    "bin",
+    "remove"
+  ],
+  "edit": [
+    "pencil",
+    "write",
+    "rename"
+  ],
+  "download": [
+    "save",
+    "export",
+    "get"
+  ],
+  "upload": [
+    "import",
+    "send",
+    "attach"
+  ],
+  "sun": [
+    "light mode",
+    "day",
+    "brightness"
+  ],
+  "moon": [
+    "dark mode",
+    "night",
+    "theme"
+  ]
+}

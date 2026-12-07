@@ -1,0 +1,17 @@
+{
+  "name": "designpath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The SJA Design System: tokens, an open icon pack, accessible components and an accessibility toolkit.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:tokens": "node tokens/build.mjs",
+    "build:icons": "node icons/build.mjs",
+    "build": "npm run build:tokens && npm run build:icons",
+    "test": "node --test test/",
+    "issues": "node scripts/make-issues.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

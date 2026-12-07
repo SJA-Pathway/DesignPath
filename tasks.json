@@ -1,0 +1,942 @@
+{
+  "_comment": "Source of truth for the task board on designpath.sjapathway.com. track is 'design', 'web', 'ai' or 'content'. To claim a task, open an issue titled with its id. Update status in the same PR that ships the work.",
+  "features": [
+    {
+      "id": "tokens",
+      "track": "design",
+      "name": "Design tokens",
+      "module": "tokens/tokens.json",
+      "summary": "Colour scales, semantic light and dark colours, type, spacing, radius, shadow and motion in one source file, built to CSS variables and flat JSON."
+    },
+    {
+      "id": "icons",
+      "track": "design",
+      "name": "Icon pack",
+      "module": "icons/svg",
+      "summary": "A set of self-drawn 24px stroke icons on one grid, tagged for search and built into a single JSON manifest."
+    },
+    {
+      "id": "components",
+      "track": "web",
+      "name": "Component showcase",
+      "module": "components/components.css",
+      "summary": "Framework-free, accessible button, input, switch, badge, alert and card components that theme from the tokens."
+    },
+    {
+      "id": "a11y",
+      "track": "web",
+      "name": "Accessibility toolkit",
+      "module": "lib/contrast.js",
+      "summary": "WCAG 2.2 contrast maths with AA and AAA verdicts and a nearest-passing-colour suggestion, used by the live checker."
+    },
+    {
+      "id": "platform",
+      "track": "web",
+      "name": "Site & tooling",
+      "module": "site/public/js/app.js",
+      "summary": "The live site, task board, issue generator and the local verify script that replaces hosted CI."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "DES-001",
+      "title": "Add a cool grey scale to tokens.json",
+      "body": "tokens/tokens.json has warm paper and night neutrals, but data-heavy screens such as tables and charts need a cooler, quieter grey. Add a color.grey scale that sits beside the warm neutrals without clashing with the gold accent.\n\n**Acceptance criteria**\n- color.grey has ten steps from 50 to 900\n- Each step is darker than the one before it (checked in test/palette.test.mjs)\n- tokens/build.mjs emits the new steps to tokens/dist/tokens.css\n- tokens/README.md explains when to use grey rather than paper",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-002",
+      "title": "Document every token group in tokens/README.md",
+      "body": "New contributors open tokens.json and have to guess what each group is for. Write a short guide that explains colour, type, space, radius, shadow and motion tokens, with one example of when to use each.\n\n**Acceptance criteria**\n- tokens/README.md has one section per token group\n- Each section has a usage example in CSS\n- The naming convention (category.role.variant) is explained\n- The guide links to the live Token generator",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-003",
+      "title": "Add motion duration and easing tokens",
+      "body": "Components animate with hard-coded values like 200ms and ease-out. Add motion.duration (fast, base, slow) and motion.easing (standard, enter, exit) tokens so motion feels the same everywhere.\n\n**Acceptance criteria**\n- tokens.json has motion.duration and motion.easing groups\n- tokens/dist/tokens.css exposes them as --motion-* variables\n- components/components.css uses the new variables instead of literals\n- Values are documented with the intent of each",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-004",
+      "title": "Add a tokens.css size check to scripts/verify.mjs",
+      "body": "tokens/dist/tokens.css should stay small because every product loads it. Add a check to the local verify script that fails if the built file grows past a set budget.\n\n**Acceptance criteria**\n- scripts/verify.mjs builds tokens and reads the file size\n- The check fails with a clear message above 12 KB\n- The budget is a named constant at the top of the script\n- README explains how to raise the budget on purpose",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-005",
+      "title": "Add a dark-mode surface elevation ramp",
+      "body": "In dark mode, raised surfaces should get lighter rather than relying on shadows that disappear on dark backgrounds. Add semantic surface.1 to surface.4 tokens for both themes.\n\n**Acceptance criteria**\n- semantic.light and semantic.dark each define surface.1 to surface.4\n- Dark surfaces step up in lightness, light surfaces stay close to paper\n- The card component in components/ uses surface.2\n- Both themes are checked in the Components tab",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-006",
+      "title": "Emit a Tailwind CSS preset from the token build",
+      "body": "The README lists Tailwind as part of the stack but teams have to copy values by hand. Extend tokens/build.mjs to emit tokens/dist/tailwind-preset.cjs that maps colours, spacing, radius and type scale to Tailwind theme keys.\n\n**Acceptance criteria**\n- Running node tokens/build.mjs writes tokens/dist/tailwind-preset.cjs\n- Colours reference CSS variables so dark mode keeps working\n- A test in test/tokens.test.mjs loads the preset and checks key values\n- README shows a three-line Tailwind setup",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-007",
+      "title": "Mirror tokens.json into a Figma variables collection",
+      "body": "Designers work in Figma while code reads tokens.json, and the two drift. Define the Figma variable collection structure (modes for light and dark) that matches tokens.json exactly and document how to import it.\n\n**Acceptance criteria**\n- A tokens/figma/variables.json export matches every semantic token\n- Light and dark are modes on one collection, not two collections\n- tokens/figma/README.md walks through the import with screenshots\n- Names map one-to-one with tokens.json paths",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-008",
+      "title": "Validate tokens.json against a JSON schema",
+      "body": "A typo in tokens.json breaks the build silently or ships a broken colour. Write tokens/schema.json and validate the source file in scripts/verify.mjs.\n\n**Acceptance criteria**\n- tokens/schema.json describes every top-level group\n- Colour values must be valid hex or a reference to another token\n- verify fails with the token path when a value is invalid\n- A test covers one valid and two invalid fixtures",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-009",
+      "title": "Resolve nested token references and detect cycles",
+      "body": "tokens/build.mjs resolves {group.name.step} references one level deep, so a semantic token cannot point at another semantic token. Make resolution recursive so aliases can chain, and guard against loops.\n\n**Acceptance criteria**\n- References that point at other references resolve to their final value in tokens/dist/tokens.css\n- Circular references fail the build with the full chain printed\n- Unknown references still fail the build with the token path\n- test/tokens.test.mjs covers chained, circular and unknown references",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-010",
+      "title": "Generate a printable type specimen page",
+      "body": "Reviewing the type scale means reading numbers in JSON. Add a page to the site that renders every step of the scale with its size, line height and sample text, and prints cleanly on A4.\n\n**Acceptance criteria**\n- site/public/specimen.html renders every type token\n- Each row shows size, line height and token name\n- Print styles fit the specimen on two A4 pages\n- The page works in light and dark mode",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-011",
+      "title": "Add fluid type tokens using clamp()",
+      "body": "Headings use fixed sizes, so they are either too big on phones or too small on desktops. Add a fluid variant of the display and heading steps built with clamp() between a 390px and 1440px viewport.\n\n**Acceptance criteria**\n- lib/palette.js exports a fluidSize(min, max) helper\n- tokens/dist/tokens.css has --font-size-*-fluid variables\n- Values stay readable at 390px and do not grow past the max at 1440px\n- Unit tests check the clamp output",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-012",
+      "title": "Write token deprecation and renaming guidance",
+      "body": "Renaming a token breaks every product that uses it. Write a policy for deprecating tokens, including an alias period, and add a deprecated field to tokens.json that the build reports.\n\n**Acceptance criteria**\n- tokens/README.md has a Deprecation section with the alias period\n- tokens.json supports a deprecated: \"use x instead\" field\n- The build prints a warning for each deprecated token used as a reference\n- CHANGELOG guidance is included",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-013",
+      "title": "Summarise token changes in plain language with a pluggable AI provider",
+      "body": "Reviewers struggle to understand a diff of tokens.json. Add scripts/token-diff.mjs that computes the structural diff between two versions and, when AI_PROVIDER_URL and AI_PROVIDER_KEY are set, asks the provider for a short human-readable summary; without them it prints the plain diff.\n\n**Acceptance criteria**\n- The plain structural diff works with no environment variables\n- The AI summary is clearly labelled as a draft for human review\n- No keys or provider names are committed; only env var names are documented\n- A test covers the plain diff output",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-014",
+      "title": "Suggest semantic names for new colours with AI",
+      "body": "Contributors add colours with names like blue2. Add an optional helper that sends a hex value and its surrounding scale to a pluggable provider and returns three candidate semantic names that follow the naming convention.\n\n**Acceptance criteria**\n- Helper lives in scripts/suggest-name.mjs and reads AI_PROVIDER_URL and AI_PROVIDER_KEY\n- Suggestions are validated against the naming convention before display\n- The contributor picks one; nothing is written automatically\n- README documents the opt-in setup",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-015",
+      "title": "Export tokens to iOS and Android formats",
+      "body": "Mobile teams in the community want the same tokens. Add Swift and Android XML outputs to the token build so colours, spacing and radius stay in sync across platforms.\n\n**Acceptance criteria**\n- tokens/dist/Tokens.swift and tokens/dist/tokens.xml are generated\n- Dark mode colours are included for both platforms\n- Generated files compile in a minimal sample project described in README\n- Snapshot tests guard the output format",
+      "level": "advanced",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-016",
+      "title": "Adopt the W3C design tokens format",
+      "body": "tokens.json uses a custom shape, which makes it hard to use with other tools. Migrate the source to the W3C Design Tokens Community Group format ($value, $type) while keeping the build outputs identical.\n\n**Acceptance criteria**\n- tokens.json uses $value and $type throughout\n- tokens/dist/tokens.css is byte-identical before and after the migration\n- A migration note explains the change for downstream users\n- Schema validation is updated to the new format",
+      "level": "advanced",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-017",
+      "title": "Generate perceptually even scales in OKLCH",
+      "body": "lib/palette.js builds tonal scales in HSL, so some steps look much brighter than others, especially yellows. Rebuild the generator in OKLCH so lightness steps look even across hues.\n\n**Acceptance criteria**\n- lib/palette.js converts to and from OKLCH without external dependencies\n- Generated scales have evenly spaced OKLCH lightness\n- Out-of-gamut colours are mapped back into sRGB\n- Tests compare yellow and blue scales for even lightness",
+      "level": "advanced",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-018",
+      "title": "Build a two-way Figma variables sync script",
+      "body": "Even with a documented import, designers edit Figma and forget to update tokens.json. Write scripts/figma-sync.mjs that reads variables through the Figma REST API and opens a diff against tokens.json, using a token from FIGMA_TOKEN.\n\n**Acceptance criteria**\n- The script reports added, changed and removed tokens\n- It never writes without a --write flag\n- FIGMA_TOKEN is read from the environment and never logged\n- A recorded fixture lets the tests run offline",
+      "level": "advanced",
+      "track": "design",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-019",
+      "title": "Generate accessible dark themes from a light theme with AI assistance",
+      "body": "Re-picking a dark palette by hand takes hours. Build a tool that proposes dark semantic tokens from the light set, using a pluggable provider for the proposal and lib/contrast.js to reject any pair that fails WCAG AA.\n\n**Acceptance criteria**\n- Every proposed foreground and background pair passes AA, checked in code\n- Proposals are written to a review file, never straight to tokens.json\n- The tool runs without AI using a lightness-flip baseline\n- Tests cover the contrast filter",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-020",
+      "title": "Add multi-brand theming to the token build",
+      "body": "Partner sites want their own accent colour on the same system. Support brand files in tokens/brands/*.json that override a small set of tokens and emit one CSS file per brand.\n\n**Acceptance criteria**\n- tokens/brands/ holds at least two fictional example brands\n- Each brand emits tokens/dist/brand-<name>.css\n- Brands may only override tokens listed in an allowlist\n- The Token generator tab can preview each brand",
+      "level": "advanced",
+      "track": "web",
+      "feature": "tokens",
+      "status": "open"
+    },
+    {
+      "id": "DES-021",
+      "title": "Draw a filter icon for the icon pack",
+      "body": "The pack has search and settings but no filter icon, which data tables need. Draw icons/svg/filter.svg on the 24px grid following the pack's 1.75 stroke and round caps.\n\n**Acceptance criteria**\n- filter.svg is 24x24 with stroke=\"currentColor\" and stroke-width 1.75\n- It uses round caps and joins like the rest of the pack\n- Tags are added to icons/meta.json\n- It appears in the Icon pack tab",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-022",
+      "title": "Write icon drawing guidelines",
+      "body": "The pack has unwritten rules about grid, padding and stroke. Write icons/GUIDELINES.md so new icons look like they belong.\n\n**Acceptance criteria**\n- Covers grid size, live area, stroke width, caps, joins and corner radius\n- Includes do and don't examples as inline SVG\n- Explains how to add tags to icons/meta.json\n- Linked from the main README",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-023",
+      "title": "Add search synonyms to icons/meta.json",
+      "body": "Searching for \"delete\" doesn't find the trash icon because tags are thin. Add at least three synonyms to every icon in meta.json.\n\n**Acceptance criteria**\n- Every icon in meta.json has at least four tags\n- Tags are lowercase single words or short phrases\n- Searching delete, remove and bin finds trash in the Icon pack tab\n- verify checks that every SVG has a meta entry",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-024",
+      "title": "Lint icon SVGs for stray fills and fixed colours",
+      "body": "icons/build.mjs only rejects hex fill and stroke values, so rgb(), named colours and inline style attributes from design-tool exports still slip through and break theming. Add a check to scripts/verify.mjs that rejects hard-coded colours and style attributes in icons/svg.\n\n**Acceptance criteria**\n- verify fails on any fill or stroke value other than none or currentColor\n- verify fails on style attributes and embedded fonts\n- The error names the file and the offending attribute\n- A fixture test covers a bad icon",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-025",
+      "title": "Draw a set of five file-type icons",
+      "body": "Upload flows need icons for documents, images, video, audio and archives. Draw them as a consistent family on the existing grid.\n\n**Acceptance criteria**\n- Five new SVGs follow the pack rules\n- They share one base page shape so they read as a family\n- Each has tags in meta.json\n- They render crisply at 16, 20 and 24px",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-026",
+      "title": "Publish the icon pack as an SVG sprite",
+      "body": "Loading 25 separate files costs requests. Extend icons/build.mjs to also emit icons/dist/sprite.svg with one symbol per icon, usable with <use href>.\n\n**Acceptance criteria**\n- sprite.svg contains one <symbol> per icon with id icon-<name>\n- Each symbol keeps its viewBox\n- README shows the <svg><use> pattern with an aria-hidden note\n- A test checks that symbol count equals file count",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-027",
+      "title": "Optimise icon SVGs in the build",
+      "body": "Hand-drawn SVGs carry editor metadata and extra precision. Add a dependency-free optimisation pass to icons/build.mjs that strips metadata and rounds coordinates to two decimals.\n\n**Acceptance criteria**\n- icons/dist/icons.json holds optimised markup\n- Total size drops by at least 20% on the current set\n- Visual output is unchanged, checked by comparing path data rendering at 24px\n- Source files in icons/svg stay untouched",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-028",
+      "title": "Add a stroke-width and size control to the Icon pack tab",
+      "body": "Designers want to preview icons at the weight they'll use. Add sliders for stroke width (1 to 2.5) and size (16 to 48) to the Icon pack tab that update every icon live.\n\n**Acceptance criteria**\n- Two labelled range inputs update all icons without reload\n- Copied SVG includes the chosen stroke width\n- Controls are keyboard operable with visible focus\n- Values persist while switching tabs",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-029",
+      "title": "Ship React icon components",
+      "body": "React users wrap each SVG by hand. Generate icons/dist/react/*.jsx components from the source SVGs, each accepting size, strokeWidth and title props.\n\n**Acceptance criteria**\n- One component per icon is generated by icons/build.mjs\n- A title prop renders <title> and sets role=\"img\"; without it the icon is aria-hidden\n- No runtime dependencies besides React as a peer\n- A test renders one component to a string",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-030",
+      "title": "Draw filled variants for state icons",
+      "body": "Selected states (like a starred item) need a filled version of star, heart, bell and bookmark. Draw filled variants that line up exactly with the outline versions.\n\n**Acceptance criteria**\n- star-filled, heart-filled, bell-filled and bookmark-filled are added\n- Outline and filled versions share the same silhouette\n- Filled variants use fill=\"currentColor\" only\n- meta.json links each variant to its outline icon",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-031",
+      "title": "Draw a 16px optical-size set for the core icons",
+      "body": "At 16px the 24px icons get muddy. Redraw the ten most used icons on a 16px grid with simplified detail.\n\n**Acceptance criteria**\n- Ten icons exist in icons/svg-16/ on a 16x16 viewBox\n- Detail is reduced, not just scaled down\n- The build emits them with a -16 suffix\n- The Icon pack tab has a size toggle that switches sets",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-032",
+      "title": "Tag icons automatically with AI suggestions",
+      "body": "Writing tags for every new icon is slow and inconsistent. Add scripts/suggest-tags.mjs that renders an icon to a PNG and asks a pluggable provider (AI_PROVIDER_URL, AI_PROVIDER_KEY) for candidate tags, which a contributor then accepts or edits.\n\n**Acceptance criteria**\n- Suggestions are shown for review and never written without confirmation\n- Accepted tags are merged into icons/meta.json and deduplicated\n- The script exits cleanly with a message when no provider is configured\n- No keys are committed",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-033",
+      "title": "Generate alt text suggestions for every icon",
+      "body": "Meaningful icons need a short label, and contributors write them unevenly. Use a pluggable provider to draft a one-phrase accessible label per icon, stored as label in meta.json after human review.\n\n**Acceptance criteria**\n- Every icon has a label field after review\n- Labels are under five words and describe purpose, not shape\n- The React components and sprite docs use the label as default title\n- Suggestions are reviewed in a single file before merge",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-034",
+      "title": "Add an icon request issue form and triage guide",
+      "body": "Icon requests arrive as vague comments. Write a request template and a triage guide that explains how maintainers decide what joins the pack.\n\n**Acceptance criteria**\n- A Markdown request template lists use case, keywords and references\n- icons/TRIAGE.md explains acceptance rules and naming\n- Rejected requests get a standard friendly reply text\n- README links to both",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-035",
+      "title": "Semantic icon search with embeddings",
+      "body": "Keyword search misses intent: \"money\" should find wallet and receipt. Precompute text embeddings for icon names, tags and labels with a pluggable provider at build time, and do cosine-similarity search in the browser.\n\n**Acceptance criteria**\n- icons/build.mjs can write icons/dist/embeddings.json when AI_PROVIDER_URL is set\n- The Icon pack tab falls back to keyword search when embeddings are missing\n- Search runs fully client-side with no key exposed\n- An evaluation file lists 20 queries and expected top-3 icons with a pass rate",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-036",
+      "title": "Generate draft icon variants for designers to review",
+      "body": "Starting a new icon from a blank grid is the slowest part. Build a prototype that asks a pluggable image or SVG model for three draft variants from a text brief, then normalises them to the grid and stroke rules for a designer to refine.\n\n**Acceptance criteria**\n- Drafts are normalised to a 24 viewBox, currentColor and 1.75 stroke\n- Drafts land in icons/drafts/ and are excluded from the published pack\n- The verify lint runs on drafts and reports issues\n- The guide states that drafts must be redrawn or approved by a designer",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-037",
+      "title": "Publish the icon pack to npm with versioned releases",
+      "body": "Teams want to install the pack instead of copying files. Package icons/dist as a publishable package with semantic versioning and a changelog generated from meta.json changes.\n\n**Acceptance criteria**\n- A package.json for the icon package lives in icons/\n- Exports cover SVG files, the sprite, icons.json and React components\n- A local release script bumps versions based on added or removed icons\n- Dry-run packing is part of scripts/verify.mjs",
+      "level": "advanced",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-038",
+      "title": "Build a Figma plugin that inserts pack icons",
+      "body": "Designers copy icons from the site into Figma by hand. Build a small Figma plugin that loads icons/dist/icons.json and inserts icons as vector components with the right names.\n\n**Acceptance criteria**\n- Plugin source lives in icons/figma-plugin/\n- Icons are inserted as components named icon/<name>\n- Search uses the same tags as the site\n- README explains loading it as a development plugin",
+      "level": "advanced",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-039",
+      "title": "Visual regression snapshots for every icon",
+      "body": "An optimiser change could quietly break a path. Render every icon to PNG at 24px in the local verify script and compare against committed baselines.\n\n**Acceptance criteria**\n- Baselines live in icons/__snapshots__/\n- verify fails when any icon differs beyond a small pixel threshold\n- An --update flag refreshes baselines on purpose\n- The renderer runs locally with no network",
+      "level": "advanced",
+      "track": "web",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-040",
+      "title": "Animated icon variants with a motion spec",
+      "body": "Toggle and loading states would feel better with small icon animations. Design and build animated versions of menu-to-close, check and bell, driven by the motion tokens and disabled under reduced motion.\n\n**Acceptance criteria**\n- Three animated icons ship as CSS-animated SVG\n- Durations and easing come from motion tokens\n- prefers-reduced-motion shows the end state with no animation\n- A motion spec in icons/MOTION.md documents timing",
+      "level": "advanced",
+      "track": "design",
+      "feature": "icons",
+      "status": "open"
+    },
+    {
+      "id": "DES-041",
+      "title": "Add a disabled state to the button component",
+      "body": "components/components.css styles primary, secondary and ghost buttons but has no disabled look. Add one that keeps text readable and removes hover lift.\n\n**Acceptance criteria**\n- Buttons with the disabled attribute or aria-disabled=\"true\" get the disabled style\n- Disabled text still meets 4.5:1 against its background or is clearly marked\n- Hover and active transforms are removed when disabled\n- components/button.html shows the new state",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-042",
+      "title": "Write usage guidelines for the alert component",
+      "body": "The alert component exists but nobody knows when to use info versus warning. Write a short usage section with dos and don'ts and example copy.\n\n**Acceptance criteria**\n- components/README.md has an Alerts section\n- Each variant has one sentence on when to use it and an example message\n- Guidance covers role=\"alert\" versus role=\"status\"\n- Example copy is plain language and fictional",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-043",
+      "title": "Add a size scale to the badge component",
+      "body": "Badges come in one size, which is too large inside dense tables. Add small and large modifiers using spacing and type tokens.\n\n**Acceptance criteria**\n- .badge-sm and .badge-lg modifiers exist in components.css\n- Sizes use tokens, not literal pixel values\n- components/badge.html shows all three sizes\n- The Components tab demo includes the sizes",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-044",
+      "title": "Add a loading state to the button component",
+      "body": "Forms need a button that shows progress without changing width. Add a .is-loading modifier with an inline spinner that respects reduced motion.\n\n**Acceptance criteria**\n- Button width stays the same when loading\n- aria-busy=\"true\" is set in the example and the label stays for screen readers\n- The spinner stops animating under prefers-reduced-motion\n- Example added to components/button.html",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-045",
+      "title": "Add a textarea with character count to the input component",
+      "body": "Feedback forms need a textarea that shows how many characters remain. Extend the input component with a counter that is announced politely to screen readers.\n\n**Acceptance criteria**\n- components/input.html includes a textarea with a visible count\n- The count is linked with aria-describedby\n- The counter turns warning colour in the last 10% of the limit\n- Styles use existing tokens",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-046",
+      "title": "Build a tabs component with roving tabindex",
+      "body": "The site's demo tabs are custom code. Build a reusable, framework-free tabs component in components/ that follows the WAI-ARIA tabs pattern with arrow-key navigation.\n\n**Acceptance criteria**\n- components/tabs.html and a small components/tabs.js implement the pattern\n- Left, Right, Home and End keys move focus between tabs\n- Only the active tab is in the tab order\n- Panels are linked with aria-controls and aria-labelledby",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-047",
+      "title": "Build an accessible modal dialog",
+      "body": "Many products need confirmations and forms in a dialog. Build one on the native <dialog> element with focus return, a labelled title and an escape-to-close behaviour.\n\n**Acceptance criteria**\n- components/dialog.html uses <dialog> with showModal()\n- Focus moves into the dialog and returns to the trigger on close\n- The dialog has aria-labelledby pointing at its heading\n- Backdrop and entrance animation respect reduced motion",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-048",
+      "title": "Wrap the components in React",
+      "body": "The README stack includes React but the components are plain HTML and CSS. Create thin React wrappers for button, input, switch, badge, alert and card that use the same class names.\n\n**Acceptance criteria**\n- Wrappers live in components/react/ with no styling of their own\n- Props map to modifiers (variant, size, disabled, loading)\n- Refs are forwarded to the native element\n- A test renders each wrapper to static markup",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-049",
+      "title": "Set up Storybook for the component showcase",
+      "body": "Contributors want an isolated playground for each component. Add a Storybook setup that loads components.css and the token CSS, with a story per component and a theme switcher.\n\n**Acceptance criteria**\n- npm run storybook starts it locally\n- Every component has stories for each variant and state\n- A toolbar toggle switches light and dark themes\n- The accessibility addon runs on every story",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-050",
+      "title": "Design a toast notification component",
+      "body": "Products need lightweight confirmations that don't block work. Design toast placement, timing, stacking and dismissal, then build it in components/.\n\n**Acceptance criteria**\n- A spec in components/README.md covers timing, stacking and placement\n- components/toast.html shows success, info and error toasts\n- Toasts are announced through a polite live region\n- Toasts pause their timer on hover and focus",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-051",
+      "title": "Add a combobox (autocomplete) component",
+      "body": "Searchable selects are one of the hardest accessible components to get right. Build a combobox following the WAI-ARIA 1.2 pattern with a listbox popup.\n\n**Acceptance criteria**\n- Typing filters options and arrow keys move the active option\n- aria-activedescendant tracks the highlighted option\n- Escape closes the list and keeps the typed value\n- Works with keyboard only and with a screen reader, tested notes included",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-052",
+      "title": "Write component docs drafts with AI from source",
+      "body": "Writing prop tables and usage notes for every component is repetitive. Add scripts/draft-docs.mjs that sends a component's HTML and CSS to a pluggable provider and writes a draft Markdown page for a human to edit.\n\n**Acceptance criteria**\n- Drafts are written to components/docs/drafts/ and never overwrite reviewed docs\n- Each draft includes variants, states and accessibility notes\n- The script reads AI_PROVIDER_URL and AI_PROVIDER_KEY only from the environment\n- README explains the review step",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-053",
+      "title": "Generate component usage examples from a plain-language brief",
+      "body": "Contributors often know what screen they want but not which components to combine. Add a Components tab panel where a short brief produces suggested markup using only existing classes, through a pluggable provider called from a small local proxy.\n\n**Acceptance criteria**\n- Generated markup is validated so only known component classes are used\n- Output renders in a sandboxed preview\n- The feature is hidden when no provider endpoint is configured\n- No key reaches the browser",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-054",
+      "title": "Add a data table component with sortable columns",
+      "body": "Dashboards need a table with sortable headers and a sticky header row. Build one that announces sort changes and stays usable on phones.\n\n**Acceptance criteria**\n- Header buttons toggle aria-sort between ascending and descending\n- Sort changes are announced in a live region\n- On narrow screens the table scrolls inside its container without page overflow\n- components/table.html uses fictional sample data",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-055",
+      "title": "Build the component showcase as a React and Tailwind demo app",
+      "body": "Teams using React and Tailwind want proof the system works in their stack. Build examples/react-tailwind/ that uses the Tailwind preset and React wrappers to render a fictional settings page.\n\n**Acceptance criteria**\n- The example runs with npm install and npm run dev\n- It uses only the preset and wrappers, no custom colours\n- It supports light and dark mode from tokens\n- README links to it with a screenshot",
+      "level": "advanced",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-056",
+      "title": "Visual regression testing for components across themes",
+      "body": "Token changes can break components in ways nobody notices until production. Render every component example in light and dark at two widths and compare against baselines in the local verify script.\n\n**Acceptance criteria**\n- Screenshots are taken for every components/*.html at 390 and 1280px\n- Both themes are covered\n- verify reports changed components with a diff image path\n- An --update flag refreshes baselines",
+      "level": "advanced",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-057",
+      "title": "Design and build a date picker",
+      "body": "Date input is a common pain point and native pickers vary by browser. Design a date picker that supports keyboard grid navigation and typed input, then build it.\n\n**Acceptance criteria**\n- Typed dates in the expected format are accepted and validated\n- The calendar grid follows the WAI-ARIA date picker dialog pattern\n- Week start and month names come from Intl APIs\n- Design rationale is documented in components/README.md",
+      "level": "advanced",
+      "track": "design",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-058",
+      "title": "AI screenshot critique against the component guidelines",
+      "body": "Product teams want quick feedback on whether a screen follows the system. Build a tool that sends a screenshot and the component guidelines to a pluggable vision provider and returns a checklist of likely deviations for human review.\n\n**Acceptance criteria**\n- Feedback is a list of specific, located findings with confidence levels\n- Every finding cites the guideline it relates to\n- Results are labelled as suggestions, not verdicts\n- An evaluation set of 10 fictional screens records precision",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-059",
+      "title": "Detect hand-rolled components in code with AI-assisted lint",
+      "body": "Teams copy component markup and tweak it until it drifts. Build a lint script that finds HTML or JSX resembling system components but missing their classes or ARIA attributes, and uses a pluggable provider to explain the fix.\n\n**Acceptance criteria**\n- Static detection runs without any provider\n- Explanations are generated only when AI_PROVIDER_URL is set\n- Output points to file and line with the matching system component\n- False positives can be silenced with a comment",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-060",
+      "title": "Web Components build of the component set",
+      "body": "Not every team uses React. Package the interactive components (tabs, dialog, combobox, switch) as standards-based custom elements that work in any framework.\n\n**Acceptance criteria**\n- Each component is a custom element with a ds- prefix\n- Elements use light DOM so components.css still applies\n- Keyboard and ARIA behaviour match the HTML versions\n- A demo page shows them in a plain HTML file",
+      "level": "advanced",
+      "track": "web",
+      "feature": "components",
+      "status": "open"
+    },
+    {
+      "id": "DES-061",
+      "title": "Show the APCA score next to the WCAG ratio",
+      "body": "The contrast checker only reports the WCAG 2 ratio. Add the APCA Lc value as extra information so designers can compare both methods.\n\n**Acceptance criteria**\n- lib/contrast.js exports an apca(fg, bg) function\n- The Contrast checker tab shows Lc next to the ratio\n- The UI states that WCAG 2.2 is still the compliance target\n- Unit tests cover three known pairs",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-062",
+      "title": "Accept rgb() and hsl() input in the contrast checker",
+      "body": "The checker only parses hex, but designers often copy rgb() from devtools. Extend the colour parser in lib/contrast.js to accept rgb(), rgba() without alpha and hsl().\n\n**Acceptance criteria**\n- parseColor handles hex, rgb() and hsl() strings\n- Invalid input shows a plain-language error in the tab\n- Tests cover each format and a few invalid strings\n- The text inputs accept the new formats",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-063",
+      "title": "Write a WCAG 2.2 checklist for designers",
+      "body": "Designers need a short checklist they can run before handoff, not the full spec. Write a checklist covering contrast, focus, target size, motion and text spacing.\n\n**Acceptance criteria**\n- a11y/CHECKLIST.md lists criteria with their WCAG numbers\n- Each item has a one-line how-to-check\n- Target size covers the 24px minimum and the 44px recommendation\n- The site links to the checklist from the Contrast checker tab",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-064",
+      "title": "Add example colour pairs to the contrast checker",
+      "body": "First-time visitors don't know what to try. Add a row of preset pairs from the token palette that load into the checker with one click.\n\n**Acceptance criteria**\n- At least six presets drawn from tokens.json\n- Presets include both passing and failing examples\n- Each preset is a button with an accessible name\n- Clicking a preset updates the result immediately",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-065",
+      "title": "Add a swap colours button to the contrast checker",
+      "body": "Checking text on a coloured background and the reverse means retyping both values. Add a swap button between the two inputs.\n\n**Acceptance criteria**\n- A labelled button swaps foreground and background\n- The result updates without another click\n- The button has a visible focus state and a 44px target\n- Works on phones without layout shift",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-066",
+      "title": "Simulate colour vision deficiencies in the contrast preview",
+      "body": "A pair can pass contrast but still be confusing for people with colour blindness. Add protanopia, deuteranopia and tritanopia simulations to the preview using standard matrices.\n\n**Acceptance criteria**\n- lib/contrast.js exports simulate(color, type)\n- The preview shows the pair under each simulation\n- The UI explains briefly what each simulation represents\n- Tests check the matrices on pure red, green and blue",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-067",
+      "title": "Audit focus order on a pasted HTML snippet",
+      "body": "Focus order bugs are easy to miss in review. Add a tool that takes an HTML snippet, renders it in a sandboxed frame and lists the tab order with any positive tabindex warnings.\n\n**Acceptance criteria**\n- Focusable elements are listed in tab order with their accessible names\n- Positive tabindex values are flagged\n- Elements with click handlers but no focusability are flagged where detectable\n- The snippet runs in a sandboxed iframe with scripts disabled",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-068",
+      "title": "Check every semantic token pair in scripts/verify.mjs",
+      "body": "A token change could quietly drop text contrast below AA. Add a verify step that checks every documented text-on-surface pair in both themes.\n\n**Acceptance criteria**\n- Pairs to check are declared in tokens/pairs.json\n- verify fails with the pair, theme and ratio when one is below its target\n- Large-text pairs use the 3:1 target\n- The report prints in a readable table",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-069",
+      "title": "Suggest the nearest passing colour in both directions",
+      "body": "lib/contrast.js only suggests a new foreground colour, but sometimes a lighter background is the better fix. Return suggestions for adjusting either colour and show both in the UI.\n\n**Acceptance criteria**\n- nearestPassing returns foreground and background suggestions\n- Suggestions keep the hue and change only lightness\n- Each suggestion can be applied with one click\n- Tests cover pairs that need lightening and darkening",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-070",
+      "title": "Check target sizes in a pasted HTML snippet",
+      "body": "WCAG 2.2 added a minimum target size criterion. Extend the snippet audit to measure interactive elements and flag anything under 24px, with a softer warning under 44px.\n\n**Acceptance criteria**\n- Rendered sizes are measured in the sandbox\n- Elements under 24 by 24 are errors, under 44 are warnings\n- Inline links in text are exempt as the criterion allows\n- Results list the element and its size",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-071",
+      "title": "Write accessible colour guidance for data visualisation",
+      "body": "Charts often rely on colour alone. Write guidance and a categorical palette from the tokens that stays distinguishable for common colour vision deficiencies.\n\n**Acceptance criteria**\n- a11y/DATAVIZ.md explains not relying on colour alone\n- A six-colour categorical palette is added to tokens.json\n- The palette is checked with the simulation from lib/contrast.js\n- Examples show labels and patterns as backups",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-072",
+      "title": "Explain failed contrast checks in plain language with AI",
+      "body": "Designers new to accessibility see \"2.9:1, fails AA\" and don't know what it means for real users. Add an optional explanation, generated by a pluggable provider, that says who is affected and what to change, with a static fallback.\n\n**Acceptance criteria**\n- A static explanation is always shown without any provider\n- The AI explanation is marked as generated and editable\n- The prompt includes the ratio, sizes and suggested fix from lib/contrast.js\n- No key is sent to or stored in the browser",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-073",
+      "title": "Generate alt text drafts for showcase images with AI",
+      "body": "Component examples and the site use images that need good alt text. Add a script that drafts alt text for images in site/public with a pluggable vision provider and writes them to a review file.\n\n**Acceptance criteria**\n- Drafts go to a11y/alt-review.json for human approval, not into HTML\n- Decorative images can be marked as empty alt\n- Drafts are under 125 characters\n- README documents the opt-in environment variables",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-074",
+      "title": "Draft a VPAT-style conformance report from test results",
+      "body": "Teams adopting the system ask which WCAG criteria it covers. Build a script that collects verify results and component notes, then drafts a conformance summary with a pluggable provider for a maintainer to review.\n\n**Acceptance criteria**\n- Inputs are the automated results plus a manual notes file\n- Each criterion is marked supports, partially supports or not evaluated\n- Generated text is clearly a draft\n- The output is Markdown in a11y/conformance.md",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-075",
+      "title": "Run axe-core against every component example locally",
+      "body": "Manual checks don't scale as the component set grows. Run axe-core on each components/*.html page in a headless browser as part of scripts/verify.mjs.\n\n**Acceptance criteria**\n- Every example page is scanned in light and dark\n- Violations fail verify with rule id, element and help URL\n- Known exceptions are listed in a reviewed allowlist file\n- The run works offline after npm install",
+      "level": "advanced",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-076",
+      "title": "Build a browser bookmarklet version of the toolkit",
+      "body": "Designers want to check live pages, not only pasted snippets. Build a bookmarklet that injects a small panel showing contrast issues and focus order on the current page.\n\n**Acceptance criteria**\n- The bookmarklet loads a single script from the site\n- It highlights text with contrast below AA\n- It overlays focus order numbers on request\n- It removes itself cleanly and changes nothing else on the page",
+      "level": "advanced",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-077",
+      "title": "Screen reader announcement tester",
+      "body": "Live regions are hard to test without a screen reader. Build a tool that logs what assistive technology would announce for live region updates in a component, based on the accessibility tree.\n\n**Acceptance criteria**\n- The tool records live region changes with politeness level\n- It shows the computed accessible name and role for focused elements\n- It works on any components/*.html page\n- Limitations compared with a real screen reader are documented",
+      "level": "advanced",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-078",
+      "title": "AI-assisted accessibility review of Figma frames",
+      "body": "Accessibility issues are cheaper to fix in design. Build a prototype that takes an exported Figma frame plus its layer data and asks a pluggable vision provider to flag missing labels, low contrast and unclear focus order.\n\n**Acceptance criteria**\n- Contrast findings are computed in code, not by the model\n- The model is used only for labels and structure suggestions\n- Every finding links to the layer it refers to\n- An evaluation set of fictional frames reports precision and recall",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-079",
+      "title": "Rank contrast fixes by brand closeness with AI help",
+      "body": "The nearest passing colour can drift away from the brand. Generate candidate fixes in code, then use a pluggable provider to rank them by closeness to the brand description in tokens/README.md, keeping the code check as the final gate.\n\n**Acceptance criteria**\n- Every candidate passes the target ratio before ranking\n- Ranking explains its top choice in one sentence\n- Without a provider the candidates are ranked by colour distance\n- Tests cover the candidate generator",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-080",
+      "title": "Keyboard trap and skip link checker",
+      "body": "Keyboard traps are among the most serious accessibility failures. Extend the snippet audit to tab through the page automatically and detect traps and missing skip links.\n\n**Acceptance criteria**\n- The checker tabs through all focusable elements and detects cycles that never leave a region\n- Pages without a skip link before navigation get a warning\n- Results show the trap location\n- Tests use fixture pages with and without traps",
+      "level": "advanced",
+      "track": "web",
+      "feature": "a11y",
+      "status": "open"
+    },
+    {
+      "id": "DES-081",
+      "title": "Add keyboard shortcuts to switch demo tabs",
+      "body": "Power users want to jump between demo tools quickly. Add number keys 1 to 4 to switch tabs when focus is not in a text field.\n\n**Acceptance criteria**\n- Keys 1 to 4 select the matching demo tab\n- Shortcuts are ignored while typing in inputs\n- A small hint lists the shortcuts\n- Shortcuts are documented in the README",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-082",
+      "title": "Add a copy button to the token CSS output",
+      "body": "The Token generator shows CSS variables but copying means selecting text by hand. Add a copy button with a short confirmation state.\n\n**Acceptance criteria**\n- A labelled Copy button copies the full CSS output\n- The label changes to Copied for about two seconds\n- Copy failures show a plain-language message\n- The button meets the 44px target size",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-083",
+      "title": "Write the contributor guide for the site",
+      "body": "New contributors don't know how site/ is structured or how to run it. Write site/README.md covering the build, the data files and the demo modules.\n\n**Acceptance criteria**\n- Explains npm run build and npm run dev\n- Lists every file in site/public/js and what it does\n- Explains how tasks.json feeds the task board\n- Notes the phone-first and light/dark checks before a PR",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-084",
+      "title": "Add a search box to the task board",
+      "body": "With 100 tasks, filters alone are slow. Add a text search that matches task id, title and body.\n\n**Acceptance criteria**\n- Search filters as you type with a short debounce\n- It combines with track, feature and level filters\n- An empty result shows a friendly message with a reset link\n- The input has a visible label",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-085",
+      "title": "Remember task board filters in the URL",
+      "body": "People want to share a filtered view like good first issues in the AI track. Store filters in the URL query string.\n\n**Acceptance criteria**\n- Changing a filter updates the query string without reloading\n- Opening a URL with filters restores them\n- Invalid values are ignored\n- Back and forward buttons restore the previous filters",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-086",
+      "title": "Generate issues.json from tasks.json with tests",
+      "body": "scripts/make-issues.mjs turns tasks into issue payloads and must never drift from the board. Add tests that check titles, labels and bodies for every task.\n\n**Acceptance criteria**\n- Every task maps to exactly one issue with [ID] in the title\n- Labels come only from the allowed list\n- Tests run under node --test\n- verify compares the full issues.json content, not just the titles",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-087",
+      "title": "Add an Open Graph image generator for the site",
+      "body": "Shared links need a good preview image. Create a script that renders the OG image from an HTML template using the brand fonts and tokens.\n\n**Acceptance criteria**\n- scripts/og-image.mjs writes site/public/og.png at 1200x630\n- The design uses the hero visual and the site title\n- The image is under 200 KB\n- index.html references it with og:image and twitter:card",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-088",
+      "title": "Show task details in an expandable panel",
+      "body": "Task cards show a short summary, but the acceptance criteria are hidden. Add an expandable details view that renders the task body as safe Markdown.\n\n**Acceptance criteria**\n- Each card has a Show details button with aria-expanded\n- Acceptance criteria render as a list\n- Markdown rendering escapes HTML\n- The expansion animates and respects reduced motion",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-089",
+      "title": "Add a contributors wall built from git history",
+      "body": "Recognising contributors keeps people coming back. Generate a JSON file of contributors and commit counts from git log at build time and render it on the site.\n\n**Acceptance criteria**\n- The build writes data/contributors.json from git log\n- Bots and merge commits are excluded\n- The site shows avatars as initials, no external image calls\n- Works when git history is shallow, with a fallback message",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-090",
+      "title": "Lighthouse budget checks in the local verify script",
+      "body": "The site must stay fast on phones. Add a local Lighthouse run against the built site with budgets for performance and accessibility.\n\n**Acceptance criteria**\n- verify can run Lighthouse with a --perf flag\n- Budgets: performance 90 and accessibility 100 on mobile\n- Failures print the top three opportunities\n- Instructions explain running it locally",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-091",
+      "title": "Add a changelog page generated from merged tasks",
+      "body": "Visitors can't see what shipped recently. Generate a changelog section from tasks marked done, grouped by month, with a short summary per task.\n\n**Acceptance criteria**\n- A done_at field is added to the task format and documented\n- The site shows a What's new section from done tasks\n- Months are grouped newest first\n- The section has a friendly empty state",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-092",
+      "title": "Recommend tasks to newcomers with AI",
+      "body": "Choosing from 100 tasks is daunting. Add an optional helper where a contributor describes their skills in a sentence and gets three suggested tasks, ranked by a pluggable provider from tasks.json data through a small proxy.\n\n**Acceptance criteria**\n- Without a provider, a keyword match fallback suggests tasks\n- Suggestions link straight to the task card\n- No key is exposed to the browser\n- Only open tasks are suggested",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-093",
+      "title": "Summarise pull requests against the design system rules with AI",
+      "body": "Reviewers spend time checking that PRs use tokens instead of literal values. Write a local script that finds literals in a diff and, when a provider is configured, drafts a friendly review comment.\n\n**Acceptance criteria**\n- Literal colours, sizes and durations in CSS diffs are detected without AI\n- The draft comment suggests the matching token\n- The script never posts anything; it prints the draft\n- Env var names are documented, values are never committed",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-094",
+      "title": "Translate the site UI with AI drafts and human review",
+      "body": "Many contributors would prefer the site in their own language. Extract UI strings to site/public/i18n/en.json and add a script that drafts other languages with a pluggable provider for a native speaker to review.\n\n**Acceptance criteria**\n- All UI copy lives in en.json with stable keys\n- Draft translations are marked unreviewed until approved\n- The site picks the language from a selector and the browser setting\n- Task content stays in English",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-095",
+      "title": "Make the demo work offline as an installable app",
+      "body": "Workshops often have poor wifi. Add a web app manifest and a service worker that caches the demo tools and data so they keep working offline.\n\n**Acceptance criteria**\n- The site passes installability checks\n- Demo tools work offline after the first visit\n- Updates are picked up with a visible refresh prompt\n- The task board shows cached data with a stale notice offline",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-096",
+      "title": "Add a playground that previews tokens on a sample product page",
+      "body": "Changing a token in the generator only updates swatches. Build a preview of a fictional product page that re-themes live as tokens change.\n\n**Acceptance criteria**\n- The preview uses components.css and the generated variables\n- Accent, radius and type scale changes apply instantly\n- Contrast warnings appear when a change breaks AA\n- The preview works at 390px without overflow",
+      "level": "advanced",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-097",
+      "title": "Embed the demo tools as iframes for other sites",
+      "body": "Bootcamps want to embed the contrast checker in their own lessons. Provide embeddable routes for each tool with a minimal chrome and documented sizes.\n\n**Acceptance criteria**\n- /embed/contrast and the other tools render without the site chrome\n- Theme follows the embedding page through a query parameter\n- Embed code is shown with a copy button\n- Embeds set safe framing headers for allowed use",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-098",
+      "title": "Evaluation harness for every AI feature",
+      "body": "AI helpers across the repo need a shared way to check quality before release. Build scripts/eval.mjs that runs each AI feature on fixed fictional fixtures and scores the results against expected outputs.\n\n**Acceptance criteria**\n- Each AI feature registers its fixtures and scorer\n- Results are written to a dated report file\n- Runs are skipped cleanly when no provider is configured\n- Thresholds block a release when scores drop",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-099",
+      "title": "A local AI proxy worker with rate limiting",
+      "body": "Several AI features need a server-side place to hold the provider key. Build a small Cloudflare Worker in proxy/ that forwards approved requests to the configured provider with per-IP rate limits.\n\n**Acceptance criteria**\n- The key is read from a Worker secret and never returned\n- Only an allowlist of feature routes is accepted\n- Rate limits return a friendly 429 message\n- wrangler dev instructions are in proxy/README.md",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DES-100",
+      "title": "Generate case-study pages for shipped work",
+      "body": "Contributors want portfolio material from their work. Build a template and generator that turns a done task plus its PR notes into a short case-study page on the site.\n\n**Acceptance criteria**\n- A case study has problem, approach, outcome and screenshots sections\n- Pages are generated from Markdown in site/case-studies/\n- Contributors approve their page before it is published\n- Pages share the site design and work in both themes",
+      "level": "advanced",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    }
+  ]
+}
