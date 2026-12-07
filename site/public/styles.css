@@ -288,7 +288,7 @@ pre.json code { background: none; border: 0; color: inherit; }
 .ratio { display: flex; align-items: baseline; gap: 10px; margin-bottom: 20px; }
 .ratio b { font: 500 clamp(3.2rem, 9vw, 4.6rem)/1 Fraunces, Georgia, serif; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ratio span { color: var(--ink-3); }
-.verdicts { list-style: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.verdicts { list-style: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
 .verdicts li { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; animation: fadeIn .4s both; }
 .verdicts li small { color: var(--ink-3); font-size: .78rem; }
 .verdicts .pass b { color: var(--good); } .verdicts .fail b { color: var(--bad); }
