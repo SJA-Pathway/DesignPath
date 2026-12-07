@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SJA Design System components</title>
+  <link rel="stylesheet" href="../tokens/dist/tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <style>body { margin: 0; padding: 32px; background: var(--surface); } section { margin-bottom: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } h2 { width: 100%; font: 500 1.4rem Fraunces, Georgia, serif; margin: 0; }</style>
+</head>
+<body class="ds">
+  <!-- Open after `npm run build:tokens`. The live showcase is the Components tab on designpath.sjapathway.com. -->
+  <section><h2>Buttons</h2>
+    <button class="ds-btn ds-btn--primary" type="button">Save changes</button>
+    <button class="ds-btn" type="button">Preview</button>
+    <button class="ds-btn ds-btn--ghost" type="button">Cancel</button>
+  </section>
+  <section><h2>Text field</h2>
+    <div class="ds-field" style="min-width:260px">
+      <label for="e">Work email</label>
+      <input class="ds-input" id="e" type="email" aria-describedby="e-hint" value="ada@example.com">
+      <p class="ds-hint" id="e-hint">Used for review notifications only.</p>
+    </div>
+  </section>
+  <section><h2>Switch</h2>
+    <button class="ds-switch" type="button" role="switch" aria-checked="true" onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked') !== 'true')"><span class="ds-track"></span>Email digests</button>
+  </section>
+  <section><h2>Badges</h2>
+    <span class="ds-badge ds-badge--accent">New</span><span class="ds-badge ds-badge--good">Passing</span><span class="ds-badge ds-badge--bad">Failing</span><span class="ds-badge">Draft</span>
+  </section>
+  <section><h2>Alert</h2>
+    <div class="ds-alert ds-alert--good" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 4.5 4.5 10.5-10.5"/></svg><strong>Tokens published</strong><p>Version 0.4.0 is live in the Figma library and in code.</p></div>
+  </section>
+</body>
+</html>
