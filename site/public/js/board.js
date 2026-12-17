@@ -12,6 +12,39 @@ export async function initBoard({ repo, site, trackLabel, stats }) {
   let track = "";
   let shown = PAGE;
 
+    // Filters live in the URL so a view can be shared and restored.
+    const SELECT_FILTERS = [["feature", "#f-feature"], ["level", "#f-level"], ["status", "#f-status"]];
+    const applyFiltersFromUrl = () => {
+      const params = new URLSearchParams(location.search);
+      const trackParam = params.get("track");
+      if (trackParam !== null) {
+        const tabs = [...document.querySelectorAll(".track-tabs button")];
+        if (tabs.some((b) => b.dataset.track === trackParam)) track = trackParam;
+        tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.track === track)));
+      }
+      for (const [param, sel] of SELECT_FILTERS) {
+        const el = $(sel);
+        const value = params.get(param);
+        if (el && value !== null && [...el.options].some((o) => o.value === value)) el.value = value;
+      }
+    };
+    const syncFiltersToUrl = () => {
+      const params = new URLSearchParams(location.search);
+      const values = { track, feature: $("#f-feature")?.value, level: $("#f-level")?.value, status: $("#f-status")?.value };
+      for (const [param, value] of Object.entries(values)) {
+        if (value) params.set(param, value);
+        else params.delete(param);
+      }
+      const qs = params.toString();
+      history.pushState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+    };
+    window.addEventListener("popstate", () => {
+      if (!board.tasks.length) return;
+      applyFiltersFromUrl();
+      shown = PAGE;
+      render();
+    });
+
   // First paragraph of the markdown body is the summary; bullets count as criteria.
   const summary = (t) => t.body.split(/\n\s*\n/)[0].replace(/\*\*/g, "");
   const criteria = (t) => (t.body.match(/^- /gm) || []).length;
@@ -63,7 +96,7 @@ export async function initBoard({ repo, site, trackLabel, stats }) {
     }).join("");
   }
 
-  const reset = () => { shown = PAGE; render(); };
+  const reset = () => { shown = PAGE; syncFiltersToUrl(); render(); };
   document.querySelectorAll(".track-tabs button").forEach((b) =>
     b.addEventListener("click", () => {
       track = b.dataset.track;
@@ -82,7 +115,7 @@ export async function initBoard({ repo, site, trackLabel, stats }) {
     return board;
   }
   $("#f-feature").insertAdjacentHTML("beforeend", board.features.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join(""));
-  const open = board.tasks.filter((t) => t.status === "open");
+  applyFiltersFromUrl();  const open = board.tasks.filter((t) => t.status === "open");
   $("#stats").innerHTML = stats(board, open).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   renderFeatures();
   render();
